@@ -28,6 +28,8 @@
 
             CBUFFER_START(UnityPerMaterial)
             float4 _Color;
+            float4 _OutLineColor;
+            float _OutLineWidth;
             CBUFFER_END
             
             struct appdata 
@@ -80,6 +82,7 @@
             #pragma fragment fragOutLine
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
+            float4 _Color;
             float4 _OutLineColor;
             float _OutLineWidth;
             CBUFFER_END
@@ -100,13 +103,15 @@
             {
                 v2fOutLine o;
                 o.normalWS = TransformObjectToWorldNormal(v.normal);
-                o.color.rgb = TransformObjectToWorldNormal(v.color.rgb);
-                //float3 normalVS = TransformWorldToViewDir(o.normalWS,true);
-                float3 normalVS = TransformWorldToViewDir(o.color.rgb,true); 
+                //o.color.rgb = TransformObjectToWorldNormal(v.color.rgb);
+                float3 normalVS = TransformWorldToViewDir(o.normalWS,true);
+                //float3 normalVS = TransformWorldToViewDir(o.color.rgb,true);
+                float3 smoothN = v.color.rgb * 2.0 - 1.0;
+                    if (v.color.a < 0.5) smoothN = v.normal;
                 float3 posVS = TransformWorldToView(TransformObjectToWorld(v.vertex.xyz));
                 float depth = -posVS.z;
 
-                posVS += normalVS * _OutLineWidth * depth;
+                posVS += smoothN * _OutLineWidth * depth;
                 o.pos = TransformWViewToHClip(posVS);
 
                 return o;

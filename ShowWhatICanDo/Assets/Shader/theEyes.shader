@@ -5,7 +5,8 @@
         _Color("MainColor",Color) = (1,1,1,1)
         _Texture("Texture",2D) = "white"{}
         _RampTex("RampTex",2D) = "white"{}
-
+        _MatCap("MatCap",2D) = "white"{}
+        _MatCapPower("MatCapPower",Range(1,128)) = 1
         //高光
         _SpecPower("SpecPower",Range(1,128)) = 16
         _SpecSize("SpecSize",Range(0,1)) = 0.5
@@ -31,13 +32,15 @@
             SAMPLER(sampler_RampTex);
             TEXTURE2D(_SpecRampTex);
             SAMPLER(sampler_SpecRampTex);
-
+            TEXTURE2D(_MatCap);
+            SAMPLER(sampler_MatCap);
             CBUFFER_START(UnityPerMaterial)
             float4 _Color;
             float _SpecPower;
             float _SpecSize;
             float4 _RimColor;
             float _RimPower;
+            float _MatCapPower;
             CBUFFER_END
             
             struct appdata 
@@ -68,16 +71,19 @@
             float4 frag(v2f i) : SV_TARGET
             {
                 //获取光源
-                Light mainLight = GetMainLight();
+                //Light mainLight = GetMainLight();
                 //获取视线方向
                 float3 viewDir = normalize(GetWorldSpaceViewDir(i.positionWS));
+                float3 viewNormal = TransformWorldToViewDir(i.normalWS);
+                float2 matcapUV = viewNormal.xy * 0.5 + 0.5;
                 
+                float3 matcap = SAMPLE_TEXTURE2D(_MatCap,sampler_MatCap,matcapUV).rgb;
                 //计算半程向量
-                float3 halfwayVector = normalize(mainLight.direction + viewDir);
+                //float3 halfwayVector = normalize(mainLight.direction + viewDir);
                 //计算高光强度
-                float specBase = pow(saturate(dot(normalize(i.normalWS), halfwayVector)), _SpecPower);
+                //float specBase = pow(saturate(dot(normalize(i.normalWS), halfwayVector)), _SpecPower);
                 //梯度值分层高光强度
-                float specMask = step(_SpecSize, specBase);
+                //float specMask = step(_SpecSize, specBase);
 
                 //边缘光强度（视线方向与法线方向的夹角越接近90，边缘光越强）
                 float rim = 1 - saturate(dot(normalize(i.normalWS), viewDir));
@@ -85,23 +91,24 @@
 
 
                 //计算光照强度
-                float Dot = dot(normalize(i.normalWS), mainLight.direction);
+                //float Dot = dot(normalize(i.normalWS), mainLight.direction);
                 // 计算半兰伯特光照，使得背光不是全黑，也可以使用ramp全色域
-                float halfLambert = saturate(Dot*0.5+0.5);
+                //float halfLambert = saturate(Dot*0.5+0.5);
                
                 //合成过程
 
-                float3 rampColor = SAMPLE_TEXTURE2D(_RampTex, sampler_RampTex, float2(halfLambert,0.5)).rgb;
+                //float3 rampColor = SAMPLE_TEXTURE2D(_RampTex, sampler_RampTex, float2(halfLambert,0.5)).rgb;
                 
-                float3 specRampColor = saturate(SAMPLE_TEXTURE2D(_SpecRampTex, sampler_SpecRampTex, float2(specBase,0.5)).rgb);
+                //float3 specRampColor = saturate(SAMPLE_TEXTURE2D(_SpecRampTex, sampler_SpecRampTex, float2(specBase,0.5)).rgb);
 
                 float4 col = SAMPLE_TEXTURE2D(_Texture, sampler_Texture, i.uv);
                 //贴图颜色和主颜色
                 float3 result = col.rgb * _Color.xyz;
+                result *= matcap * _MatCapPower;
                 //主光源颜色和半兰伯特光照强度
-                result = result * mainLight.color.rgb * rampColor ;
+                //result = result * mainLight.color.rgb * rampColor ;
                 //叠加高光
-                result = result + mainLight.color.rgb * specRampColor.rgb * specMask;
+                //result = result + mainLight.color.rgb * specRampColor.rgb * specMask;
                 //叠加边缘光
                 result = result + _RimColor.rgb * rimMask;
                 result = saturate(result);

@@ -8,6 +8,9 @@
 
         _RampTex("RampTex",2D) = "white"{}
         _RampPower("RampPower",Range(0,1)) = 1
+        //MatCap贴图
+        _MatCap("MatCap",2D) = "black"{}
+        _MatCapPower("MatCapPower",Range(1,128)) = 1
         //法线
         _NTex("NTex",2D) = "white"{}
         //M图
@@ -45,6 +48,10 @@
             SAMPLER(sampler_NTex);
             TEXTURE2D(_MTex);
             SAMPLER(sampler_MTex);
+
+            TEXTURE2D(_MatCap);
+            SAMPLER(sampler_MatCap);
+
             CBUFFER_START(UnityPerMaterial)
             float4 _Color;
             float _SpecPower;
@@ -56,6 +63,8 @@
             float _OutLineWidth;
             float _isSkin;
             float _RampPower;
+
+            float _MatCapPower;
             CBUFFER_END
             
             struct appdata 
@@ -93,6 +102,11 @@
                 //获取视线方向
                 float3 viewDir = normalize(GetWorldSpaceViewDir(i.positionWS));
                 
+                //视线的MatCap效果
+                float3 viewNormal = TransformWorldToViewDir(i.normalWS);
+                float2 matcapUV = viewNormal.xy * 0.5 + 0.5;
+                float3 matcap = SAMPLE_TEXTURE2D(_MatCap,sampler_MatCap,matcapUV).rgb;
+
                 //ID分层
                 float4 TEXM = SAMPLE_TEXTURE2D(_MTex,sampler_MTex,i.uv);
                 float r = TEXM.r;
@@ -140,8 +154,9 @@
                 result = result + mainLight.color.rgb * specRampColor.rgb * specMask;
                 //叠加边缘光
                 result = result + _RimColor.rgb * rimMask;
-                result = saturate(result);
-                return float4(result,col.a);
+                
+                if(materialID == 1) result *= matcap * _MatCapPower;
+                return float4(saturate(result),col.a);
 
             }
             ENDHLSL

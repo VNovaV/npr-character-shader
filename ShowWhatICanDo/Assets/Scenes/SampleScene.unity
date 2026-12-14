@@ -30024,7 +30024,7 @@ SkinnedMeshRenderer:
   - {fileID: 2100000, guid: 5d47b1f0ad1aad54ea8d8af762250232, type: 2}
   - {fileID: 2100000, guid: 535547b30b0cc7d498ab7dd6892efa5d, type: 2}
   - {fileID: 2100000, guid: 50f2924b4ee0f1744b5b5d589e2b5d68, type: 2}
-  - {fileID: 2100000, guid: 809d7285d57acad48a88dd51579867cf, type: 2}
+  - {fileID: 2100000, guid: d4716cc22d76afa4cb55ef53d44be2d6, type: 2}
   - {fileID: 2100000, guid: 5a387840af747dd488f33ea3aeb6daab, type: 2}
   - {fileID: -7586541028586968572, guid: ea7fd5bbf272a6742aaa6455fb083beb, type: 3}
   m_StaticBatchInfo:

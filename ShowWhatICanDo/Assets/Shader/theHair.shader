@@ -1,4 +1,5 @@
-﻿Shader "Custom/theHair"
+﻿
+Shader "Custom/theHair"
 {
     Properties
     {
@@ -36,6 +37,11 @@
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            
+            #define FRONT_FACE_SEMANTIC   SV_IsFrontFace  
+            #define FRONT_FACE_TYPE       bool             
+            #define IS_FRONT_VFACE(VAL, FRONT, BACK)  ((VAL) ? (FRONT) : (BACK))
+            
             TEXTURE2D(_Texture);
             SAMPLER(sampler_Texture);
             TEXTURE2D(_RampTex);
@@ -73,6 +79,7 @@
                 float3 normalWS:TEXCOORD1;
                 float3 positionWS:TEXCOORD2;
                 float4 tangentWS:TEXCOORD3;
+                //float facing:VFACE;
             };
 
             v2f vert(appdata v)
@@ -87,7 +94,7 @@
                 o.tangentWS = float4(TransformObjectToWorldDir(v.tangentOS.xyz), v.tangentOS.w);
                 return o;
             }
-            float4 frag(v2f i) : SV_TARGET
+            float4 frag(v2f i,FRONT_FACE_TYPE facing : FRONT_FACE_SEMANTIC) : SV_TARGET
             {
                 //获取光源
                 Light mainLight = GetMainLight();
@@ -100,12 +107,15 @@
                 float materialID =  (r>0.85) ? 1 :((r>0.5)? 0.33:0);
 
                 //TBN
-                float3 normalTS  = UnpackNormal(SAMPLE_TEXTURE2D(_NTex,sampler_NTex,i.uv));
-                float3x3 TBN = CreateTangentToWorld(normalize(i.normalWS),
+                float3 normalTS  = UnpackNormal(SAMPLE_TEXTURE2D(_NTex,sampler_NTex,i.uv));                
+                //背面法线反转
+                int Isfacing = IS_FRONT_VFACE(facing, 1, -1);
+                float3 N =i.normalWS * Isfacing;
+                float3x3 TBN = CreateTangentToWorld(normalize(N),
                                                     normalize(i.tangentWS.xyz),
-                                                    i.tangentWS.w);
+                                                    i.tangentWS.w * Isfacing);
                 float3 normalWS = TransformTangentToWorld(normalTS,TBN,true);
-
+                
                 //计算半程向量
                 float3 halfwayVector = normalize(mainLight.direction + viewDir);
                 //计算高光强度

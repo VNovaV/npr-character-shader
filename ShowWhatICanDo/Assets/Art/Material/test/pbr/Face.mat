@@ -164,7 +164,7 @@ Material:
     - _NKeyword: 0
     - _NRG: 0
     - _OcclusionStrength: 1
-    - _OutLineWidth: 0.0035
+    - _OutLineWidth: 0.002
     - _OverWhite: 1.5
     - _Parallax: 0.005
     - _QueueOffset: 0

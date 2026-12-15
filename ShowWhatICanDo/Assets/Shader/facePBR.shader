@@ -31,6 +31,8 @@
         //轴向
         _FaceForwardOS ("FaceForwardOS", Vector) = (0, 0, 1, 0)
         _FaceRightOS ("FaceRightOS", Vector) = (-1, 0, 0, 0)
+        //变白
+        _OverWhite("OverWhite",Range(1,128)) = 1
     }
     SubShader
     {
@@ -69,6 +71,7 @@
             float _TestLightFront;
             float _TestLightSide;
             float4 _ShadowTint;
+            float _OverWhite;
             CBUFFER_END
             
             struct appdata 
@@ -155,53 +158,8 @@
                 if(_TestTilt > 0.5) return float4(tilt.rrr,1);
                 if(_TestLightFront > 0.5) return float4(lightFront.rrr,1);
                 if(_TestLightSide > 0.5) return float4(lightSide.rrr,1);
-                return float4(saturate(result),col.a);
+                return float4(saturate(result * _OverWhite),col.a);
             }
-            /*
-            float4 frag(v2f i) : SV_TARGET
-            {
-                //获取光源
-                Light mainLight = GetMainLight();
-                //获取视线方向
-                float3 viewDir = normalize(GetWorldSpaceViewDir(i.positionWS));
-                
-                //计算半程向量
-                float3 halfwayVector = normalize(mainLight.direction + viewDir);
-                //计算高光强度
-                float specBase = pow(saturate(dot(normalize(i.normalWS), halfwayVector)), _SpecPower);
-                //梯度值分层高光强度
-                float specMask = step(_SpecSize, specBase);
-
-                //边缘光强度（视线方向与法线方向的夹角越接近90，边缘光越强）
-                float rim = 1 - saturate(dot(normalize(i.normalWS), viewDir));
-                float rimMask = pow(rim, _RimPower);
-
-
-                //计算光照强度
-                float Dot = dot(normalize(i.normalWS), mainLight.direction);
-                // 计算半兰伯特光照，使得背光不是全黑，也可以使用ramp全色域
-                float halfLambert = saturate(Dot*0.5+0.5);
-               
-                //合成过程
-
-                float3 rampColor = SAMPLE_TEXTURE2D(_RampTex, sampler_RampTex, float2(halfLambert,0.5)).rgb;
-                
-                float3 specRampColor = saturate(SAMPLE_TEXTURE2D(_SpecRampTex, sampler_SpecRampTex, float2(specBase,0.5)).rgb);
-
-                float4 col = SAMPLE_TEXTURE2D(_Texture, sampler_Texture, i.uv);
-                //贴图颜色和主颜色
-                float3 result = col.rgb * _Color.xyz;
-                //主光源颜色和半兰伯特光照强度
-                result = result * mainLight.color.rgb * rampColor;
-                //叠加高光
-                result = result + mainLight.color.rgb * specRampColor.rgb * specMask;
-                //叠加边缘光
-                result = result + _RimColor.rgb * rimMask;
-                result = saturate(result);
-                return float4(result,col.a);
-
-            }
-            */
             ENDHLSL
         }
         //描边
@@ -222,6 +180,14 @@
             float4 _OutLineColor;
             float _OutLineWidth;
             float _FaceShadowRange;
+            float _ShadowSideGain;
+            float4 _FaceForwardOS;
+            float4 _FaceRightOS;
+            float _TestTilt;
+            float _TestLightFront;
+            float _TestLightSide;
+            float4 _ShadowTint;
+            float _OverWhite;
             CBUFFER_END
             
             struct appdataOutLine

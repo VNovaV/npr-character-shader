@@ -172,10 +172,15 @@
             float4 _Color;
             float _SpecPower;
             float _SpecSize;
+            float _SpecRange;
             float4 _RimColor;
             float _RimPower;
             float4 _OutLineColor;
             float _OutLineWidth;
+            float _isSkin;
+            float _RampPower;
+
+            float _MatCapPower;
             CBUFFER_END
             
             struct appdataOutLine

@@ -7,6 +7,21 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Body1_Outline
+    second: {fileID: 2100000, guid: dcedf219f8caa1944aeee1cde0a54119, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Body2_Outline
+    second: {fileID: 2100000, guid: dcedf219f8caa1944aeee1cde0a54119, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Face_Outline
+    second: {fileID: 2100000, guid: dcedf219f8caa1944aeee1cde0a54119, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: clothes2_zzz
     second: {fileID: 2100000, guid: 1310fad8f75c14f4dad10627ccab0616, type: 2}
   - first:

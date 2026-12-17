@@ -24,6 +24,8 @@ Shader "Custom/theHair"
         //边缘光
         _RimColor("RimColor",Color) = (1,1,1,1)
         _RimPower("RimPower",Range(1,128)) = 16
+        //各项异性
+        _LightMask("LightMask",2D) = "white"{}
     }
     SubShader
     {
@@ -52,6 +54,8 @@ Shader "Custom/theHair"
             SAMPLER(sampler_NTex);
             TEXTURE2D(_MTex);
             SAMPLER(sampler_MTex);
+            TEXTURE2D(_LightMask);
+            SAMPLER(sampler_LightMask);
             CBUFFER_START(UnityPerMaterial)
             float4 _Color;
             float _SpecPower;
@@ -63,6 +67,8 @@ Shader "Custom/theHair"
             float _OutLineWidth;
             float _isSkin;
             float _RampPower;
+            float4 _HairSpecColor;
+            float4 _HairSpec2Color;
             CBUFFER_END
             
             struct appdata 
@@ -121,10 +127,16 @@ Shader "Custom/theHair"
                 //计算高光强度
                 float specBase = pow(saturate(dot(normalize(normalWS), halfwayVector)), (_SpecPower ));
                 specBase = specBase * materialID;
-                //梯度值分层高光强度
-                float specMask = smoothstep(_SpecSize - _SpecRange,_SpecSize + _SpecRange, specBase);
-                
 
+                //各项异性高光
+                float3 T = normalize(i.tangentWS.xyz);
+                float dotTH = dot(T, halfwayVector);
+                float sinTH = sqrt(saturate(1.0 - dotTH * dotTH));
+                float spec = pow(sinTH, _SpecPower) * smoothstep(-1.0, 0.0, dotTH);
+                float lightMask = saturate(SAMPLE_TEXTURE2D(_LightMask,sampler_LightMask,i.uv)).r;
+                //梯度值分层高光强度
+                float specMask = smoothstep(_SpecSize - _SpecRange,_SpecSize + _SpecRange, spec);
+                specMask *= lightMask;
                 //边缘光强度（视线方向与法线方向的夹角越接近90，边缘光越强）
                 float rim = 1 - saturate(dot(normalize(normalWS), viewDir));
                 float rimMask = pow(rim, _RimPower);

@@ -8,6 +8,7 @@ public class CharacterActionTest : MonoBehaviour
     [SerializeField]
     private Animator charaAnimor;
     private bool isDance = false;
+    private bool isWalk = false;
 
     private void OnGUI()
     {
@@ -16,6 +17,11 @@ public class CharacterActionTest : MonoBehaviour
         {
             isDance = !isDance;
             charaAnimor.SetBool("isDance",isDance);
+        }
+        if (GUI.Button(new Rect(380, 195, 80, 20), "walk"))
+        {
+            isWalk = !isWalk;
+            charaAnimor.SetBool("isWalk", isWalk);
         }
     }
 }

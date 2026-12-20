@@ -116,7 +116,7 @@
                 //ID分层
                 float4 TEXM = SAMPLE_TEXTURE2D(_MTex,sampler_MTex,i.uv);
                 float r = TEXM.r;
-                float materialID =  (r>0.85) ? 1 :((r>0.6)? 0.7 : ((r>0.5)? 0.33:0));
+                float materialID =  (r>0.85) ? 1 :((r>0.7)? 0.7 : ((r>0.5)? 0.33:0));
 
                 //TBN
                 float3 normalTS  = UnpackNormal(SAMPLE_TEXTURE2D(_NTex,sampler_NTex,i.uv));

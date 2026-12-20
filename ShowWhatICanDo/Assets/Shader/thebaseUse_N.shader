@@ -26,6 +26,10 @@
         //边缘光
         _RimColor("RimColor",Color) = (1,1,1,1)
         _RimPower("RimPower",Range(1,128)) = 16
+        //黑丝透肉肤色
+        _SkinColor("SkinColor",Color) = (1,1,1,1)
+        _SkinPower("SkinPower",Range(1,128)) = 1
+        _SLPower("SLPower",Range(0,1)) = 0
     }
     SubShader
     {
@@ -63,8 +67,10 @@
             float _OutLineWidth;
             float _isSkin;
             float _RampPower;
-
             float _MatCapPower;
+            float4 _SkinColor;
+            float _SkinPower;
+            float _SLPower;
             CBUFFER_END
             
             struct appdata 
@@ -110,7 +116,7 @@
                 //ID分层
                 float4 TEXM = SAMPLE_TEXTURE2D(_MTex,sampler_MTex,i.uv);
                 float r = TEXM.r;
-                float materialID =  (r>0.85) ? 1 :((r>0.5)? 0.33:0);
+                float materialID =  (r>0.85) ? 1 :((r>0.6)? 0.7 : ((r>0.5)? 0.33:0));
 
                 //TBN
                 float3 normalTS  = UnpackNormal(SAMPLE_TEXTURE2D(_NTex,sampler_NTex,i.uv));
@@ -155,7 +161,12 @@
                 //叠加边缘光
                 result = result + _RimColor.rgb * rimMask;
                 
-                if(materialID == 1) result *= matcap * _MatCapPower;
+                if(materialID == 0.7) 
+                {
+                    result *= matcap * _MatCapPower;
+                    float SLmask =  TEXM.b * _SLPower + pow(rim,_SkinPower);
+                    result = result + _SkinColor * SLmask;
+                }
                 return float4(saturate(result),col.a);
 
             }
@@ -179,8 +190,9 @@
             float _OutLineWidth;
             float _isSkin;
             float _RampPower;
-
             float _MatCapPower;
+            float4 _SkinColor;
+            float _SkinPower;
             CBUFFER_END
             
             struct appdataOutLine

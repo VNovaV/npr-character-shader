@@ -82,7 +82,7 @@
                 float3 TEXN = UnpackNormal(SAMPLE_TEXTURE2D(_N_Tex,sampler_N_Tex,i.uv));
                 float materialID = max( 0 , 4 - floor(TEXM.r * 5));
                 float r = TEXM.r;
-                float materialID2 = (r>0.85) ? 1 :((r>0.5)? 0.5:0);
+                float materialID2 = (r>0.85) ? 1 :((r>0.6) ? 0.75 : ((r>0.5)? 0.5:0));
                 float3x3 TBN = CreateTangentToWorld(normalize(i.normalWS),
                                                     normalize(i.tangentWS.xyz),
                                                     i.tangentWS.w);

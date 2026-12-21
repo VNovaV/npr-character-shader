@@ -125,7 +125,7 @@ Material:
     - _Parallax: 0.02
     - _QueueOffset: 0
     - _ReceiveShadows: 1
-    - _RimPower: 16
+    - _RimPower: 1
     - _Smoothness: 0.59999996
     - _SmoothnessTextureChannel: 0
     - _SpacSize: 0.5
